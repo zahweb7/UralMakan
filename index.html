@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ular dengan Kepala & Tubuh Berbeda</title>
+  <style>
+    body{ background-color:#646464; text-align:center;}
+    #area{
+      background-color: black;
+      height: 320px;
+      width: 320px;
+      margin: auto;
+      position: relative;
+    }
+    .ularSeg{ 
+      width: 20px;
+      height: 20px;
+      position: absolute;
+      border-radius: 10px;
+    }
+    #makanan{
+      background-color: blue;
+      height: 20px;
+      width: 20px;
+      position: absolute;
+    }
+    .btn{
+      padding: 40px;
+      font-size: 20px;
+      margin: 5px;
+    }
+    .btn:hover{
+      background-color: red;
+    }
+  </style>
+</head>
+<body>
+  <h3 id="skorjsjsjsjs">Score: 0</h3>
+  <div id="area">
+    <div id="makanan"></div>
+  </div>
+
+  <div>
+    <button class="btn" id="upBtn">↑</button><br>
+    <button class="btn" id="leftBtn">←</button>
+    <button class="btn" id="downBtn">↓</button>
+    <button class="btn" id="rightBtn">→</button>
+  </div>
+
+<script>
+  let area = document.getElementById('area');
+  let skor = document.getElementById('skorjsjsjsjs');
+  let makanan = document.getElementById('makanan');
+  let x = 0;
+  let y = 0;
+  let nilai = 20;
+  let kalah = false;
+  let hasil = 0;
+  let setataus = "right";
+  
+  let body = []; 
+  
+  function makan(){
+    let makanax = Math.floor(Math.random() *16) *20;
+    let makanay = Math.floor(Math.random() *16) *20;
+    makanan.style.left = makanax + "px";
+    makanan.style.top = makanay + "px";
+  }
+
+  makan();
+
+  function update(){
+    if(kalah) return;
+
+  
+    if(setataus === "right") x += nilai;
+    if(setataus === "left") x -= nilai;
+    if(setataus === "up") y -= nilai;
+    if(setataus === "down") y += nilai;
+
+  
+    if(x<0||y<0||x>=320||y>=320){
+      kalah = true;
+      alert("Kalah!");
+      return;
+    }
+
+    
+    body.push({x:x, y:y});
+
+    
+    while(body.length > hasil + 1){
+      body.shift();
+    }
+
+    
+    let segs = document.querySelectorAll('.ularSeg');
+    segs.forEach(s => s.remove());
+
+    
+    body.forEach((seg, index) => {
+      let div = document.createElement('div');
+      div.className = 'ularSeg';
+      div.style.left = seg.x + 'px';
+      div.style.top = seg.y + 'px';
+      div.style.backgroundColor = (index === body.length - 1) ? 'orange' : 'red'; 
+      
+      area.appendChild(div);
+    });
+
+    
+    if(x === parseInt(makanan.style.left) &&
+       y === parseInt(makanan.style.top)){
+      hasil += 1;
+      skor.textContent = "Score: " + hasil;
+      makan();
+    }
+  }
+
+  
+  document.addEventListener('keydown', function(e){
+    if(e.key === "ArrowRight" && setataus !== "left") setataus = "right";
+    if(e.key === "ArrowLeft" && setataus !== "right") setataus = "left";
+    if(e.key === "ArrowUp" && setataus !== "down") setataus = "up";
+    if(e.key === "ArrowDown" && setataus !== "up") setataus = "down";
+  });
+
+  
+  document.getElementById('upBtn').addEventListener('click', ()=>{ if(setataus!=='down') setataus='up'; });
+  document.getElementById('downBtn').addEventListener('click', ()=>{ if(setataus!=='up') setataus='down'; });
+  document.getElementById('leftBtn').addEventListener('click', ()=>{ if(setataus!=='right') setataus='left'; });
+  document.getElementById('rightBtn').addEventListener('click', ()=>{ if(setataus!=='left') setataus='right'; });
+
+  setInterval(update,200);
+</script>
+</body>
+</html>
